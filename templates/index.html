@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoilSmart - Identifikasi Kualitas Tanah</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-dark bg-primary shadow-sm">
+        <div class="container-fluid px-4">
+            <span class="navbar-brand mb-0 h1">SoilSmart System</span>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 my-4">
+        <div class="row">
+            <div class="col-lg-7 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h2 class="card-title h4 mb-4">Identifikasi Jenis & Kualitas Tanah</h2>
+                        <p class="text-muted">Unggah foto sampel tanah untuk dianalisis menggunakan algoritma SVM berdasarkan fitur warna RGB.</p>
+                        
+                        <form id="uploadForm" enctype="multipart/form-data" class="mb-4">
+                            <div class="mb-3">
+                                <label for="fileInput" class="form-label fw-medium">Pilih Gambar Tanah</label>
+                                <input class="form-control" type="file" id="fileInput" name="file" accept="image/*" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100" id="btnSubmit">Mulai Analisis</button>
+                        </form>
+
+                        <div id="resultArea" class="d-none border-top pt-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-5 text-center mb-3 mb-md-0">
+                                    <img id="imagePreview" src="" alt="Preview" class="img-fluid rounded shadow-sm" style="max-height: 220px; object-fit: cover;">
+                                </div>
+                                
+                                <div class="col-md-7">
+                                    <div class="p-3 bg-white border rounded shadow-sm">
+                                        <h5 class="text-secondary border-bottom pb-2 mb-3">Hasil Analisis</h5>
+        
+                                        <div class="mb-3">
+                                            <span class="d-block small text-muted">Jenis Tanah:</span>
+                                            <span id="predictionText" class="fs-4 fw-bold text-primary">-</span>
+                                        </div>
+        
+                                        <div class="mb-3">
+                                            <span class="d-block small text-muted">Kualitas Tanah:</span>
+                                            <span id="kualitasText" class="fs-6 fw-semibold text-dark">-</span>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <span class="d-block small text-muted">Rekomendasi Tanaman:</span>
+                                            <div id="rekomendasiText" class="p-2 mt-1 bg-light rounded text-success fw-medium small">
+                                                -
+                                            </div>
+                                        </div>
+
+                                        <div class="small text-muted mt-3 pt-2 border-top">
+                                            Fitur RGB (Normalisasi): <span id="rgbText" class="fw-bold">R: 0, G: 0, B: 0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h2 class="card-title h5 mb-3 text-secondary">Kamus Data Tanah</h2>
+                        <p class="text-muted small mb-3">Klik pada masing-masing jenis tanah untuk membaca penjelasannya.</p>
+                        
+                        <div class="accordion accordion-flush" id="soilAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-toggle="target" data-bs-target="#collapseAluvial">
+                                        Tanah Aluvial
+                                    </button>
+                                </h2>
+                                <div id="collapseAluvial" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
+                                    <div class="accordion-body small text-muted">Terbentuk dari endapan lumpur yang terbawa aliran sungai. Memiliki tekstur yang lembut dan sangat subur, cocok untuk persawahan dan palawija.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAndosol">
+                                        Tanah Andosol
+                                    </button>
+                                </h2>
+                                <div id="collapseAndosol" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
+                                    <div class="accordion-body small text-muted">Terbentuk dari abu vulkanik gunung berapi. Berwarna gelap, kaya akan mineral dan unsur hara, sehingga sangat subur untuk pertanian daerah pegunungan.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEntisol">
+                                        Tanah Entisol
+                                    </button>
+                                </h2>
+                                <div id="collapseEntisol" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
+                                    <div class="accordion-body small text-muted">Merupakan jenis tanah muda yang belum mengalami perkembangan profil secara sempurna. Kesuburannya bervariasi, namun umumnya minim unsur hara organik.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHumus">
+                                        Tanah Humus
+                                    </button>
+                                </h2>
+                                <div id="collapseHumus" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
+                                    <div class="accordion-body small text-muted">Terbentuk dari proses pelapukan atau pembusukan bahan organik (daun dan batang pohon). Sangat gembur, berwarna gelap, dan merupakan salah satu tanah paling subur.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInceptisol">
+                                        Tanah Inceptisol
+                                    </button>
+                                </h2>
+                                <div id="collapseInceptisol" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
+                                    <div class="accordion-body small text-muted">Tanah yang baru mulai berkembang. Ciri fisiknya cukup baik dan sering digunakan untuk lahan perkebunan seperti karet atau kelapa sawit.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLaterit">
+                                        Tanah Laterit
+                                    </button>
+                                </h2>
+                                <div id="collapseLaterit" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
+                                    <div class="accordion-body small text-muted">Tanah yang telah banyak kehilangan unsur hara karena curah hujan tinggi (tercuci). Berwarna kemerahan, cenderung tandus, dan banyak mengandung zat besi.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseKapur">
+                                        Tanah Kapur
+                                    </button>
+                                </h2>
+                                <div id="collapseKapur" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
+                                    <div class="accordion-body small text-muted">Terbentuk dari pelapukan batuan kapur. Kurang subur karena tidak banyak mengandung unsur hara dan memiliki kemampuan menahan air yang rendah.</div>
+                                </div>
+                            </div>
+                            <div class="accordion-item">
+                                <h2 class="accordion-header">
+                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePasir">
+                                        Tanah Pasir
+                                    </button>
+                                </h2>
+                                <div id="collapsePasir" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
+                                    <div class="accordion-body small text-muted">Memiliki butiran kasar dan porositas sangat tinggi sehingga air mudah meresap dan sulit ditahan. Kurang cocok untuk sebagian besar tanaman pertanian.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

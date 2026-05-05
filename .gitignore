@@ -1,0 +1,15 @@
+# Mengabaikan virtual environment
+env/
+venv/
+.env
+
+# Mengabaikan file cache Python
+__pycache__/
+*.pyc
+
+# Mengabaikan folder dataset (karena ukurannya besar dan dari Kaggle)
+dataset/
+
+# Mengabaikan foto-foto hasil percobaan yang diunggah pengguna
+static/uploads/*
+!static/uploads/.gitkeep
