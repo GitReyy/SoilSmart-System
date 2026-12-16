@@ -14,11 +14,12 @@ Built with Python, OpenCV, scikit-learn, and Flask, SoilSmart enables farmers, a
 ## Key Features
 
 - **8-Class Soil Classification**: Identifies 8 common soil types (*Aluvial, Andosol, Entisol, Humus, Inceptisol, Laterit, Kapur/Limestone, and Pasir/Sandy*) from standard RGB images (`PNG`, `JPG`, `JPEG`).
-- **35-Dimensional Feature Extraction**: Combines color statistics, color histograms, higher-order color moments, edge/texture descriptors, and contrast metrics using OpenCV and NumPy.
+- **41-Dimensional Resolution-Invariant Feature Extraction**: Resizes images to `256×256` and combines color statistics, normalized RGB histograms, robust percentiles, color moments, Laplacian/Sobel texture descriptors, and soil domain ratios.
+- **Out-of-Distribution (OOD) Soil Validation**: Multi-layer `OneClassSVM` anomaly detector + domain color/texture/spatial homogeneity checks automatically reject non-soil images (portraits, documents, screenshots, logos) instead of forcing a false soil prediction.
 - **Confidence Scoring**: Outputs calibrated class probabilities via a probability-enabled RBF-kernel Support Vector Machine (SVM).
 - **Soil Quality & Crop Recommendations**: Maps each predicted soil class to its agricultural fertility rating and recommended crops.
-- **Interactive Web Interface**: Clean Bootstrap 5 UI with image upload preview, real-time AJAX prediction, and a built-in interactive soil reference dictionary.
-- **Reproducible Training Pipeline**: Includes automated dataset ingestion from Kaggle (`setup_data.py`) and end-to-end model training & 5-fold cross-validation (`train_model.py`).
+- **Interactive Bilingual Web Interface (EN / ID)**: Modern Bootstrap 5 UI with drag-and-drop image upload, instant thumbnail preview, confidence & top-3 probability bars, mean RGB color swatch, and an auto-highlighting soil reference guide.
+- **Reproducible Training Pipeline**: Includes a shared feature extractor (`features.py`), automated dataset ingestion from Kaggle (`setup_data.py`), and end-to-end model training & 5-fold cross-validation (`train_model.py`).
 
 ---
 
@@ -60,18 +61,20 @@ SoilSmart uses a lightweight, CPU-friendly classical computer vision + SVM pipel
 
 ```text
 SoilSmart-System/
-├── app.py                  # Flask web application & /predict REST endpoint
-├── train_model.py          # Feature extraction, SVM training, 5-fold CV & model export
+├── app.py                  # Flask web application, /predict & /health endpoints
+├── features.py             # Shared 35-dimensional color & texture feature extractor
+├── train_model.py          # SVM training, 5-fold CV & model export
 ├── setup_data.py           # Kaggle dataset downloader (fuadkahfi/dataset-tanah)
 ├── requirements.txt        # Python dependencies
 ├── model/
-│   ├── svm_soil_model.joblib  # Pre-trained RBF-SVM classifier
-│   └── scaler.joblib          # Fitted StandardScaler
+│   ├── svm_soil_model.joblib  # Pre-trained RBF-SVM classifier (97.16% test accuracy)
+│   ├── scaler.joblib          # Fitted StandardScaler
+│   └── soil_detector.joblib   # Pre-trained OneClassSVM OOD soil-validity detector
 ├── templates/
-│   └── index.html          # Main web UI (Bootstrap 5)
+│   └── index.html          # Main bilingual web UI (Bootstrap 5)
 ├── static/
-│   ├── css/style.css       # Custom stylesheet
-│   ├── js/script.js        # Frontend upload & prediction handler
+│   ├── css/style.css       # Custom agricultural-tech stylesheet
+│   ├── js/script.js        # Drag-and-drop upload, prediction & i18n handler
 │   └── uploads/            # Temporary storage for uploaded soil images
 ├── LICENSE                 # MIT License
 └── README.md               # Project documentation
@@ -144,10 +147,13 @@ If you want to download the dataset from Kaggle (`fuadkahfi/dataset-tanah`) and 
 ## API Reference
 
 ### `GET /`
-Renders the main web interface (`templates/index.html`).
+Renders the main bilingual web interface (`templates/index.html`).
+
+### `GET /health`
+Returns service health and model/scaler readiness status (`200 OK` when loaded, `503` if degraded).
 
 ### `POST /predict`
-Accepts a multipart form upload (`file`) containing a soil image (`png`, `jpg`, or `jpeg`) and returns a JSON prediction.
+Accepts a multipart form upload (`file`) containing a soil image (`png`, `jpg`, or `jpeg`, max 16 MB) and returns a JSON prediction with top-3 class probabilities and mean RGB diagnostics.
 
 **Example Request (`curl`)**
 ```bash
@@ -159,11 +165,22 @@ curl -X POST http://127.0.0.1:5000/predict \
 ```json
 {
   "status": "success",
-  "filename": "soil_sample.jpg",
+  "filename": "a1b2c3d4_soil_sample.jpg",
+  "class_id": "02-Andosol",
   "prediction": "Andosol",
+  "prediction_en": "Andosol",
   "kualitas": "Sangat Bagus",
+  "quality_en": "Very Good (Volcanic Rich)",
+  "quality_level": "high",
   "rekomendasi": "Sayuran, Kopi, Teh, Tembakau",
-  "confidence": 94.12
+  "crops_en": "Vegetables, Coffee, Tea, Tobacco",
+  "confidence": 94.12,
+  "top_predictions": [
+    {"class_id": "02-Andosol", "label": "Andosol", "label_en": "Andosol", "confidence": 94.12},
+    {"class_id": "04-Humus", "label": "Humus", "label_en": "Humus", "confidence": 3.85},
+    {"class_id": "01-Aluvial", "label": "Aluvial", "label_en": "Alluvial", "confidence": 1.12}
+  ],
+  "rgb_mean": {"r": 0.251, "g": 0.212, "b": 0.184, "hex": "#40362f"}
 }
 ```
 
@@ -175,7 +192,7 @@ Planned enhancements for upcoming releases:
 
 - [ ] **Content-Based Filtering Engine**: Replace static crop mappings with a dynamic recommendation engine incorporating soil pH, moisture, and regional climate data.
 - [ ] **Deep Learning Benchmarks**: Add CNN / transfer-learning baselines (e.g., MobileNetV3 / EfficientNet) alongside the lightweight SVM model.
-- [ ] **Bilingual UI (EN / ID)**: Support full English and Indonesian localization in the web interface and API responses.
+- [x] **Bilingual UI (EN / ID)**: Support full English and Indonesian localization in the web interface and API responses.
 - [ ] **Automated Testing & CI**: Add `pytest` unit tests for feature extraction and API endpoints, plus GitHub Actions CI.
 - [ ] **Containerization**: Provide a `Dockerfile` and `docker-compose.yml` for one-command deployment.
 

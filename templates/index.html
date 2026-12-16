@@ -1,159 +1,178 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SoilSmart - Identifikasi Kualitas Tanah</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>SoilSmart System — Soil Quality &amp; Type Classification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body class="bg-light">
+<body>
 
-    <nav class="navbar navbar-dark bg-primary shadow-sm">
-        <div class="container-fluid px-4">
-            <span class="navbar-brand mb-0 h1">SoilSmart System</span>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark soil-navbar sticky-top">
+        <div class="container-xl px-3 px-md-4">
+            <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="/">
+                <span class="brand-icon d-inline-flex align-items-center justify-content-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+                        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+                    </svg>
+                </span>
+                <span>SoilSmart System</span>
+                <span class="badge rounded-pill bg-white bg-opacity-15 fw-medium ms-1 d-none d-sm-inline-block" style="font-size: 0.7rem;">SVM · 41 Features · OOD</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <div class="lang-toggle btn-group btn-group-sm" role="group" aria-label="Language switcher">
+                    <button type="button" class="btn lang-btn active" data-lang="en">EN</button>
+                    <button type="button" class="btn lang-btn" data-lang="id">ID</button>
+                </div>
+            </div>
         </div>
     </nav>
 
-    <div class="container-fluid px-4 my-4">
-        <div class="row">
-            <div class="col-lg-7 mb-4">
-                <div class="card border-0 shadow-sm h-100">
+    <!-- Main Content -->
+    <main class="container-xl px-3 px-md-4 py-4">
+        <div class="row g-4">
+
+            <!-- Left Column: Upload & Results -->
+            <div class="col-lg-7">
+                <div class="card soil-card border-0 shadow-sm h-100">
                     <div class="card-body p-4">
-                        <h2 class="card-title h4 mb-4">Identifikasi Jenis & Kualitas Tanah</h2>
-                        <p class="text-muted">Unggah foto sampel tanah untuk dianalisis menggunakan algoritma SVM berdasarkan fitur warna RGB.</p>
-                        
-                        <form id="uploadForm" enctype="multipart/form-data" class="mb-4">
-                            <div class="mb-3">
-                                <label for="fileInput" class="form-label fw-medium">Pilih Gambar Tanah</label>
-                                <input class="form-control" type="file" id="fileInput" name="file" accept="image/*" required>
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                            <div>
+                                <h1 class="h4 fw-bold text-dark mb-1" data-i18n="title">Soil Type &amp; Quality Classification</h1>
+                                <p class="text-muted small mb-0" data-i18n="subtitle">
+                                    Upload a soil sample photo for instant classification using a 35-feature computer vision &amp; RBF-SVM pipeline.
+                                </p>
                             </div>
-                            <button type="submit" class="btn btn-primary w-100" id="btnSubmit">Mulai Analisis</button>
-                        </form>
+                        </div>
 
-                        <div id="resultArea" class="d-none border-top pt-4">
-                            <div class="row align-items-center">
-                                <div class="col-md-5 text-center mb-3 mb-md-0">
-                                    <img id="imagePreview" src="" alt="Preview" class="img-fluid rounded shadow-sm" style="max-height: 220px; object-fit: cover;">
+                        <!-- Inline Error Banner -->
+                        <div id="errorAlert" class="alert alert-danger d-none align-items-center gap-2 py-2 px-3 small" role="alert">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" class="flex-shrink-0">
+                                <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+                            </svg>
+                            <span id="errorMessage"></span>
+                        </div>
+
+                        <!-- Upload Form -->
+                        <form id="uploadForm" enctype="multipart/form-data" class="mb-4">
+                            <div id="dropZone" class="drop-zone text-center p-4 mb-3" tabindex="0" role="button" aria-label="Upload soil image">
+                                <input type="file" id="fileInput" name="file" accept="image/png,image/jpeg,image/jpg" class="d-none" required>
+
+                                <!-- Default Empty State -->
+                                <div id="dropZonePrompt">
+                                    <div class="drop-icon mx-auto mb-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                            <polyline points="17 8 12 3 7 8"/>
+                                            <line x1="12" y1="3" x2="12" y2="15"/>
+                                        </svg>
+                                    </div>
+                                    <p class="fw-semibold text-dark mb-1" data-i18n="dropPrompt">Drag &amp; drop a soil image here, or click to browse</p>
+                                    <p class="text-muted small mb-0" data-i18n="dropHint">Supports PNG, JPG, JPEG · Max 16 MB</p>
                                 </div>
-                                
-                                <div class="col-md-7">
-                                    <div class="p-3 bg-white border rounded shadow-sm">
-                                        <h5 class="text-secondary border-bottom pb-2 mb-3">Hasil Analisis</h5>
-        
-                                        <div class="mb-3">
-                                            <span class="d-block small text-muted">Jenis Tanah:</span>
-                                            <span id="predictionText" class="fs-4 fw-bold text-primary">-</span>
-                                        </div>
-        
-                                        <div class="mb-3">
-                                            <span class="d-block small text-muted">Kualitas Tanah:</span>
-                                            <span id="kualitasText" class="fs-6 fw-semibold text-dark">-</span>
-                                        </div>
 
-                                        <div class="mb-3">
-                                            <span class="d-block small text-muted">Rekomendasi Tanaman:</span>
-                                            <div id="rekomendasiText" class="p-2 mt-1 bg-light rounded text-success fw-medium small">
-                                                -
-                                            </div>
-                                        </div>
-
-                                        <div class="small text-muted mt-3 pt-2 border-top">
-                                            Fitur RGB (Normalisasi): <span id="rgbText" class="fw-bold">R: 0, G: 0, B: 0</span>
+                                <!-- Selected File Preview State -->
+                                <div id="dropZonePreview" class="d-none">
+                                    <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap">
+                                        <img id="selectedThumb" src="" alt="Selected soil sample" class="rounded shadow-sm" style="width: 72px; height: 72px; object-fit: cover;">
+                                        <div class="text-start">
+                                            <div id="selectedFileName" class="fw-semibold text-dark small text-truncate" style="max-width: 240px;"></div>
+                                            <div id="selectedFileSize" class="text-muted" style="font-size: 0.78rem;"></div>
+                                            <button type="button" id="btnClearFile" class="btn btn-link btn-sm p-0 text-danger text-decoration-none mt-1" data-i18n="changeImage">Change image</button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        </div>
-                </div>
-            </div>
 
-            <div class="col-lg-5 mb-4">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body p-4">
-                        <h2 class="card-title h5 mb-3 text-secondary">Kamus Data Tanah</h2>
-                        <p class="text-muted small mb-3">Klik pada masing-masing jenis tanah untuk membaca penjelasannya.</p>
-                        
-                        <div class="accordion accordion-flush" id="soilAccordion">
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-toggle="target" data-bs-target="#collapseAluvial">
-                                        Tanah Aluvial
-                                    </button>
-                                </h2>
-                                <div id="collapseAluvial" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
-                                    <div class="accordion-body small text-muted">Terbentuk dari endapan lumpur yang terbawa aliran sungai. Memiliki tekstur yang lembut dan sangat subur, cocok untuk persawahan dan palawija.</div>
+                            <button type="submit" class="btn btn-soil w-100 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2" id="btnSubmit">
+                                <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                                <span id="btnLabel" data-i18n="analyzeBtn">Analyze Soil Sample</span>
+                            </button>
+                        </form>
+
+                        <!-- Not-Soil Warning Area -->
+                        <div id="notSoilArea" class="d-none border-top pt-4">
+                            <div class="alert alert-warning border-warning-subtle bg-warning bg-opacity-10 rounded-3 p-3 mb-0">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-4 text-center">
+                                        <img id="notSoilPreview" src="" alt="Non-soil image preview" class="img-fluid rounded-2 border shadow-sm" style="max-height: 170px; object-fit: cover;">
+                                    </div>
+                                    <div class="col-md-8">
+                                        <div class="d-flex align-items-center gap-2 mb-2">
+                                            <span class="badge rounded-pill text-bg-danger px-3 py-2 fw-semibold" data-i18n="notSoilBadge">Not a Soil Image</span>
+                                        </div>
+                                        <h3 class="h6 fw-bold text-dark mb-1" data-i18n="notSoilTitle">This image does not appear to be a soil sample</h3>
+                                        <ul id="notSoilReasons" class="small text-muted ps-3 mb-2"></ul>
+                                        <p class="small text-dark mb-0 fw-medium" data-i18n="notSoilTip">
+                                            Tip: Take a clear, close-up photo directly facing the soil surface with even lighting.
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAndosol">
-                                        Tanah Andosol
-                                    </button>
-                                </h2>
-                                <div id="collapseAndosol" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
-                                    <div class="accordion-body small text-muted">Terbentuk dari abu vulkanik gunung berapi. Berwarna gelap, kaya akan mineral dan unsur hara, sehingga sangat subur untuk pertanian daerah pegunungan.</div>
-                                </div>
+                        </div>
+
+                        <!-- Analysis Result Area -->
+                        <div id="resultArea" class="d-none border-top pt-4">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <h2 class="h6 fw-bold text-uppercase text-muted mb-0 letter-spacing-sm" data-i18n="resultHeading">Analysis Result</h2>
+                                <span id="qualityBadge" class="badge rounded-pill px-3 py-2 fw-semibold">-</span>
                             </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEntisol">
-                                        Tanah Entisol
-                                    </button>
-                                </h2>
-                                <div id="collapseEntisol" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
-                                    <div class="accordion-body small text-muted">Merupakan jenis tanah muda yang belum mengalami perkembangan profil secara sempurna. Kesuburannya bervariasi, namun umumnya minim unsur hara organik.</div>
+
+                            <div class="row g-3 align-items-stretch">
+                                <!-- Left: Uploaded Image + Mean Color -->
+                                <div class="col-md-5">
+                                    <div class="result-image-box p-2 bg-light rounded-3 border h-100 d-flex flex-column justify-content-between">
+                                        <img id="imagePreview" src="" alt="Analyzed soil sample" class="img-fluid rounded-2 w-100" style="max-height: 210px; object-fit: cover;">
+                                        <div class="d-flex align-items-center justify-content-between mt-2 pt-2 border-top px-1">
+                                            <span class="text-muted" style="font-size: 0.75rem;" data-i18n="meanRgbLabel">Mean RGB</span>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span id="colorSwatch" class="color-swatch"></span>
+                                                <code id="rgbText" class="text-dark" style="font-size: 0.75rem;">-</code>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHumus">
-                                        Tanah Humus
-                                    </button>
-                                </h2>
-                                <div id="collapseHumus" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
-                                    <div class="accordion-body small text-muted">Terbentuk dari proses pelapukan atau pembusukan bahan organik (daun dan batang pohon). Sangat gembur, berwarna gelap, dan merupakan salah satu tanah paling subur.</div>
-                                </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInceptisol">
-                                        Tanah Inceptisol
-                                    </button>
-                                </h2>
-                                <div id="collapseInceptisol" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
-                                    <div class="accordion-body small text-muted">Tanah yang baru mulai berkembang. Ciri fisiknya cukup baik dan sering digunakan untuk lahan perkebunan seperti karet atau kelapa sawit.</div>
-                                </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLaterit">
-                                        Tanah Laterit
-                                    </button>
-                                </h2>
-                                <div id="collapseLaterit" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
-                                    <div class="accordion-body small text-muted">Tanah yang telah banyak kehilangan unsur hara karena curah hujan tinggi (tercuci). Berwarna kemerahan, cenderung tandus, dan banyak mengandung zat besi.</div>
-                                </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapseKapur">
-                                        Tanah Kapur
-                                    </button>
-                                </h2>
-                                <div id="collapseKapur" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
-                                    <div class="accordion-body small text-muted">Terbentuk dari pelapukan batuan kapur. Kurang subur karena tidak banyak mengandung unsur hara dan memiliki kemampuan menahan air yang rendah.</div>
-                                </div>
-                            </div>
-                            <div class="accordion-item">
-                                <h2 class="accordion-header">
-                                    <button class="accordion-button collapsed fw-medium" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePasir">
-                                        Tanah Pasir
-                                    </button>
-                                </h2>
-                                <div id="collapsePasir" class="accordion-collapse collapse" data-bs-parent="#soilAccordion">
-                                    <div class="accordion-body small text-muted">Memiliki butiran kasar dan porositas sangat tinggi sehingga air mudah meresap dan sulit ditahan. Kurang cocok untuk sebagian besar tanaman pertanian.</div>
+
+                                <!-- Right: Prediction Details -->
+                                <div class="col-md-7">
+                                    <div class="p-3 bg-white border rounded-3 h-100 d-flex flex-column justify-content-between">
+                                        <div>
+                                            <div class="mb-3">
+                                                <span class="d-block small text-muted" data-i18n="soilTypeLabel">Predicted Soil Type</span>
+                                                <div id="predictionText" class="fs-3 fw-bold soil-accent-text lh-sm mt-1">-</div>
+                                            </div>
+
+                                            <!-- Confidence Bar -->
+                                            <div class="mb-3">
+                                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                                    <span class="small text-muted" data-i18n="confidenceLabel">Model Confidence</span>
+                                                    <span id="confidenceText" class="small fw-bold text-dark">0%</span>
+                                                </div>
+                                                <div class="progress" style="height: 8px;">
+                                                    <div id="confidenceBar" class="progress-bar soil-progress" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Recommended Crops -->
+                                            <div class="mb-3">
+                                                <span class="d-block small text-muted mb-1" data-i18n="cropsLabel">Recommended Crops</span>
+                                                <div id="rekomendasiPills" class="d-flex flex-wrap gap-1"></div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Top 3 Probabilities -->
+                                        <div class="pt-2 border-top">
+                                            <span class="d-block text-muted mb-2" style="font-size: 0.75rem; font-weight: 600;" data-i18n="top3Label">Top 3 Class Probabilities</span>
+                                            <div id="topPredictionsList" class="d-flex flex-column gap-1"></div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -161,11 +180,42 @@
                     </div>
                 </div>
             </div>
-            
-        </div>
-    </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+            <!-- Right Column: Soil Reference Dictionary -->
+            <div class="col-lg-5">
+                <div class="card soil-card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <h2 class="h5 fw-bold text-dark mb-0" data-i18n="dictTitle">Soil Reference Guide</h2>
+                            <span class="badge bg-light text-secondary border" data-i18n="dictCount">8 Classes</span>
+                        </div>
+                        <p class="text-muted small mb-3" data-i18n="dictSubtitle">
+                            Click any soil type to view its characteristics. The detected class is automatically highlighted after analysis.
+                        </p>
+
+                        <div class="accordion accordion-flush soil-accordion" id="soilAccordion">
+                            <!-- Items rendered & localized by script.js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="container-xl px-3 px-md-4 pb-4 pt-2">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-3 text-muted small">
+            <span>SoilSmart System · Open-Source Agricultural ML</span>
+            <div class="d-flex align-items-center gap-3">
+                <a href="https://github.com/GitReyy/SoilSmart-System" target="_blank" rel="noopener noreferrer" class="text-decoration-none text-muted">GitHub</a>
+                <span>·</span>
+                <span>MIT License</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 </html>

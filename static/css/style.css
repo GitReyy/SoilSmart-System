@@ -1,14 +1,197 @@
+:root {
+    --soil-primary: #1b4332;
+    --soil-primary-hover: #2d6a4f;
+    --soil-accent: #40916c;
+    --soil-soft-bg: #f4f7f4;
+    --soil-border: #e2e8e4;
+}
+
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f8f9fa;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: var(--soil-soft-bg);
+    color: #1f2933;
+    min-height: 100vh;
 }
 
-.card {
-    border-radius: 12px;
+/* Navbar */
+.soil-navbar {
+    background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+    box-shadow: 0 2px 12px rgba(27, 67, 50, 0.16);
 }
 
-.btn-primary {
-    padding: 10px;
+.brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #d8f3dc;
+}
+
+/* Language Toggle */
+.lang-toggle .lang-btn {
+    color: rgba(255, 255, 255, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: transparent;
     font-weight: 600;
-    border-radius: 8px;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.65rem;
+}
+
+.lang-toggle .lang-btn.active,
+.lang-toggle .lang-btn:hover {
+    background: #ffffff;
+    color: var(--soil-primary);
+    border-color: #ffffff;
+}
+
+/* Cards */
+.soil-card {
+    border-radius: 14px;
+    border: 1px solid var(--soil-border);
+}
+
+/* Drag & Drop Zone */
+.drop-zone {
+    border: 2px dashed #b7cfc0;
+    border-radius: 12px;
+    background-color: #f9fbf9;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+}
+
+.drop-zone:hover,
+.drop-zone:focus-visible,
+.drop-zone.drag-over {
+    border-color: var(--soil-accent);
+    background-color: #edf6f0;
+    outline: none;
+}
+
+.drop-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background-color: #d8f3dc;
+    color: var(--soil-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Primary Button */
+.btn-soil {
+    background-color: var(--soil-primary);
+    border-color: var(--soil-primary);
+    color: #ffffff;
+    border-radius: 10px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-soil:hover,
+.btn-soil:focus {
+    background-color: var(--soil-primary-hover);
+    border-color: var(--soil-primary-hover);
+    color: #ffffff;
+}
+
+.btn-soil:disabled {
+    background-color: #749b87;
+    border-color: #749b87;
+    color: #ffffff;
+}
+
+/* Result Styling */
+.soil-accent-text {
+    color: var(--soil-primary);
+}
+
+.letter-spacing-sm {
+    letter-spacing: 0.06em;
+}
+
+.soil-progress {
+    background: linear-gradient(90deg, #2d6a4f, #52b788);
+    transition: width 0.5s ease;
+}
+
+.color-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    display: inline-block;
+}
+
+.crop-pill {
+    background-color: #e9f5ee;
+    color: #1b4332;
+    border: 1px solid #c7e6d4;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+
+/* Quality Badges */
+.quality-high {
+    background-color: #d8f3dc;
+    color: #1b4332;
+}
+
+.quality-medium {
+    background-color: #fff3cd;
+    color: #7c5800;
+}
+
+.quality-low {
+    background-color: #fde2e1;
+    color: #9b2226;
+}
+
+/* Soil Dictionary Accordion */
+.soil-accordion .accordion-item {
+    border-bottom: 1px solid var(--soil-border);
+}
+
+.soil-accordion .accordion-button {
+    font-size: 0.92rem;
+    padding: 0.8rem 0.5rem;
+    color: #1f2933;
+    background-color: transparent;
+}
+
+.soil-accordion .accordion-button:not(.collapsed) {
+    color: var(--soil-primary);
+    background-color: #f0f7f2;
+    box-shadow: none;
+}
+
+.soil-accordion .accordion-button:focus {
+    box-shadow: none;
+}
+
+.soil-accordion .accordion-item.predicted-highlight {
+    border-left: 3px solid var(--soil-accent);
+    background-color: #f4faf6;
+    border-radius: 6px;
+}
+
+.fertility-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.fertility-dot.high {
+    background-color: #2d6a4f;
+}
+
+.fertility-dot.medium {
+    background-color: #d97706;
+}
+
+.fertility-dot.low {
+    background-color: #c1121f;
 }

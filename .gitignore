@@ -1,6 +1,7 @@
 # Mengabaikan virtual environment
 env/
 venv/
+.venv/
 .env
 
 # Mengabaikan file cache Python
